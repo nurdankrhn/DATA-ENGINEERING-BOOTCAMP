@@ -1,0 +1,35 @@
+name: ev-charging-homework
+
+services:
+  # OLTP (ev) and Data Warehouse (ev_dwh)
+  postgresql:
+    image: postgres:16
+    container_name: ev_postgresql
+    restart: always
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_USER: train
+      POSTGRES_PASSWORD: Ankara06
+      POSTGRES_DB: ev_charging
+      TZ: Europe/Istanbul
+    command: ["postgres", "-c", "timezone=Europe/Istanbul"]
+    volumes:
+      - ev_postgres_data:/var/lib/postgresql/data
+      - ./data:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U train -d ev_charging"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # drawDB diagram editor
+  drawdb:
+    image: ghcr.io/drawdb-io/drawdb:v1.9.0
+    container_name: ev_drawdb
+    restart: always
+    ports:
+      - "127.0.0.1:3001:80"
+
+volumes:
+  ev_postgres_data:
